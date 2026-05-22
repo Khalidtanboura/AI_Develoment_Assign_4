@@ -25,6 +25,12 @@ class NotesNotifier extends StateNotifier<List<Note>> {
     await DatabaseHelper.instance.delete(id);
     await loadNotes(); // Reloads notes from DB and updates the state
   }
+
+  // Add this method inside the NotesNotifier class
+  Future<void> updateNote(Note note) async {
+    await DatabaseHelper.instance.update(note);
+    await loadNotes(); // Refresh state to reflect edits on the home screen
+  }
 }
 
 // Global provider instance

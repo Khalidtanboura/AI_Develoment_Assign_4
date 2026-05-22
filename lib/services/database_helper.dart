@@ -47,4 +47,15 @@ class DatabaseHelper {
     final db = await instance.database;
     return await db.delete('notes', where: 'id = ?', whereArgs: [id]);
   }
+
+  // Add this method inside the DatabaseHelper class
+  Future<int> update(Note note) async {
+    final db = await instance.database;
+    return await db.update(
+      'notes',
+      note.toMap(),
+      where: 'id = ?',
+      whereArgs: [note.id],
+    );
+  }
 }

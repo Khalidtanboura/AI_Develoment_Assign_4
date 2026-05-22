@@ -34,14 +34,20 @@ class HomeScreen extends ConsumerWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(note.content),
+                    // Tap anywhere on the tile to edit it
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddNoteScreen(noteToEdit: note),
+                        ),
+                      );
+                    },
                     trailing: IconButton(
                       icon: const Icon(Icons.delete, color: Colors.redAccent),
                       onPressed: () {
                         if (note.id != null) {
-                          // Context-safe delete execution via Riverpod
                           ref.read(notesProvider.notifier).deleteNote(note.id!);
-
-                          // Optional: Show a quick confirmation message
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Note deleted'),

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/note.dart';
 import '../providers/notes_provider.dart';
 
 class AddNoteScreen extends ConsumerStatefulWidget {
-  const AddNoteScreen({super.key});
+  final Note?
+  noteToEdit; // Optional parameter determines if we are adding or editing
+
+  const AddNoteScreen({super.key, this.noteToEdit});
 
   @override
   ConsumerState<AddNoteScreen> createState() => _AddNoteScreenState();
@@ -12,6 +16,17 @@ class AddNoteScreen extends ConsumerStatefulWidget {
 class _AddNoteScreenState extends ConsumerState<AddNoteScreen> {
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
+  bool get _isEditing => widget.noteToEdit != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-populate fields if we are editing an existing note
+    if (_isEditing) {
+      _titleController.text = widget.noteToEdit!.title;
+      _contentController.text = widget.noteToEdit!.content;
+    }
+  }
 
   void _saveNote() {
     final title = _titleController.text.trim();
@@ -24,8 +39,18 @@ class _AddNoteScreenState extends ConsumerState<AddNoteScreen> {
       return;
     }
 
-    // Call the notifier action to save to DB and trigger UI updates
-    ref.read(notesProvider.notifier).addNote(title, content);
+    if (_isEditing) {
+      // Create an updated note instance keeping the original ID
+      final updatedNote = Note(
+        id: widget.noteToEdit!.id,
+        title: title,
+        content: content,
+      );
+      ref.read(notesProvider.notifier).updateNote(updatedNote);
+    } else {
+      ref.read(notesProvider.notifier).addNote(title, content);
+    }
+
     Navigator.pop(context);
   }
 
@@ -40,7 +65,7 @@ class _AddNoteScreenState extends ConsumerState<AddNoteScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add New Note'),
+        title: Text(_isEditing ? 'Edit Note' : 'Add New Note'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
@@ -72,7 +97,7 @@ class _AddNoteScreenState extends ConsumerState<AddNoteScreen> {
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 50),
               ),
-              child: const Text('Save Note'),
+              child: Text(_isEditing ? 'Update Note' : 'Save Note'),
             ),
           ],
         ),
